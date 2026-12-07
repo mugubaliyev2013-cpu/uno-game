@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNO Professional - Online & Bot</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+        
+        body {
+            background-color: #0b0c10;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+            padding: 25px;
+            background: #1f2833;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            text-align: center;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        h1,
+        h2 {
+            margin-bottom: 20px;
+            color: #66fcf1;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #45a29e;
+            background: #0b0c10;
+            color: white;
+            font-size: 16px;
+            text-align: center;
+        }
+        
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        
+        .menu-buttons button,
+        .room-setup button,
+        .back-btn,
+        .admin-box button,
+        .name-box button {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            background: #45a29e;
+            color: #0b0c10;
+            font-size: 16px;
+        }
+        
+        .menu-buttons button:hover,
+        .back-btn:hover,
+        .name-box button:hover {
+            background: #66fcf1;
+        }
+        
+        .admin-btn {
+            background: #f39c12 !important;
+            color: #fff !important;
+        }
+        
+        .host-btn {
+            background: #22c55e !important;
+            color: white !important;
+            font-size: 18px;
+            padding: 14px;
+        }
+        
+        .room-code-box {
+            background: #0b0c10;
+            border: 2px dashed #66fcf1;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 24px;
+            letter-spacing: 4px;
+            font-weight: bold;
+            color: #f39c12;
+            margin: 15px 0;
+        }
+        /* STOL DIZAYNI */
+        
+        .game-screen-bg {
+            background: radial-gradient(circle, #114b3e 0%, #0b2b23 100%);
+            border: 4px solid #c5a059;
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .leave-btn {
+            background: #ff4757;
+            color: white;
+            padding: 6px 12px;
+        }
+        
+        .table-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 420px;
+        }
+        
+        .seat {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .opponent-seat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .avatar {
+            font-size: 14px;
+            font-weight: bold;
+            background: #0b0c10;
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid #66fcf1;
+        }
+        
+        .opp-cards-back {
+            font-size: 16px;
+            background: #333;
+            padding: 5px 12px;
+            border-radius: 6px;
+            border: 1px dashed #aaa;
+        }
+        
+        .side-seats {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            align-items: center;
+        }
+        
+        .center-table {
+            display: flex;
+            gap: 30px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px 40px;
+            border-radius: 50px;
+            border: 3px dashed #c5a059;
+            align-items: center;
+        }
+        
+        .card,
+        .card-back-pile {
+            width: 65px;
+            height: 95px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 18px;
+            color: white;
+            border: 2px solid #fff;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+        }
+        
+        .card-back-pile {
+            background: #2f3542;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .player-seat {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 12px;
+            padding: 12px;
+        }
+        
+        .player-info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        #uno-btn {
+            background: #ff4757;
+            color: white;
+            padding: 6px 18px;
+            font-size: 16px;
+        }
+        
+        .my-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+        
+        .card {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-8px);
+        }
+        
+        .card.red {
+            background-color: #eb4d4b;
+        }
+        
+        .card.blue {
+            background-color: #38ada8;
+        }
+        
+        .card.green {
+            background-color: #26de81;
+        }
+        
+        .card.yellow {
+            background-color: #f7b731;
+            color: #000;
+        }
+        
+        .skin_purple .card {
+            border-color: #9b59b6;
+            box-shadow: 0 0 12px #8e44ad;
+        }
+        
+        .skin_gold .card {
+            border-color: #f1c40f;
+            box-shadow: 0 0 15px #f39c12;
+        }
+        
+        .shop-items,
+        .inventory-grid {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .shop-item,
+        .inventory-card {
+            background: #0b0c10;
+            padding: 20px;
+            border-radius: 12px;
+            width: 220px;
+            border: 2px solid #45a29e;
+        }
+        
+        .shop-item button,
+        .inventory-card button {
+            margin-top: 15px;
+            padding: 8px 12px;
+            background: #66fcf1;
+            color: #0b0c10;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- 1. ISM KIRITISH -->
+    <div id="name-screen" class="screen active">
+        <h1>XUSH KELIBSIZ!</h1>
+        <p>Iltimos, ismingizni kiriting:</p>
+        <div class="name-box">
+            <input type="text" id="player-name-input" placeholder="Ismingiz..." />
+            <button onclick="savePlayerName()">O'yinga kirish</button>
+        </div>
+    </div>
+
+    <!-- 2. ASOSIY MENYU -->
+    <div id="main-menu" class="screen">
+        <h1>UNO STOL O'YINI</h1>
+        <div class="user-stats">
+            <span id="display-name">O'yinchi</span> | Tanga: <strong id="main-coins">50</strong> 🪙
+        </div>
+        <div class="menu-buttons">
+            <button onclick="showScreen('lobby-screen')">🌐 Real O'yinchilar / Xona</button>
+            <button onclick="startBotMode()">🤖 Botlar Bilan O'ynash</button>
+            <button onclick="showScreen('shop-screen')">🛒 Do'kon (Shop)</button>
+            <button onclick="showScreen('inventory-screen')">🎒 Inventar</button>
+            <button onclick="checkAdminAccess()" class="admin-btn">👑 Admin Panel</button>
+        </div>
+    </div>
+
+    <!-- 3. ONLINE LOBBY & XONA OCHISH -->
+    <div id="lobby-screen" class="screen">
+        <h2>Online Xona</h2>
+        <button class="host-btn" onclick="createOnlineRoom()">➕ Yangi Xona Ochish</button>
+        <p style="margin: 15px 0;">yoki</p>
+        <input type="text" id="join-code-input" maxlength="6" placeholder="6 xonali kodni kiriting">
+        <button onclick="joinOnlineRoom()">🚪 Xonaga Qo'shilish</button>
+        <button class="back-btn" onclick="showScreen('main-menu')">⬅ Orqaga</button>
+    </div>
+
+    <!-- 4. KUTISH XONASI (WAITING ROOM) -->
+    <div id="waiting-room" class="screen">
+        <h2>Xona kodi:</h2>
+        <div class="room-code-box" id="display-room-code">000000</div>
+        <p>Maksimal o'yinchilar: 4 kishi</p>
+        <div id="waiting-players-list" class="shop-items" style="margin: 20px 0;"></div>
+
+        <button id="start-game-btn" class="host-btn" style="display: none;" onclick="hostStartsGame()">🚀 O'yinni Boshlash</button>
+        <p id="waiting-msg" style="color: #94a3b8;">Xona egasi o'yinni boshlashini kuting...</p>
+        <button class="back-btn" onclick="showScreen('main-menu')">⬅ Chiqish</button>
+    </div>
+
+    <!-- 5. O'YIN STOLI (GAME SCREEN) -->
+    <div id="game-screen" class="screen game-screen-bg">
+        <div class="game-header">
+            <span id="room-info">Stol: #0000</span>
+            <span id="timer-display" style="color: #f1c40f; font-weight: bold;">⏳ 60s</span>
+            <button onclick="leaveGame()" class="leave-btn">Chiqish</button>
+        </div>
+
+        <div class="table-container">
+            <div id="seat-top" class="seat opponent-seat">
+                <div class="avatar" id="name-bot-1">🤖 Bot 1</div>
+                <div class="opp-cards-back" id="opp-cards-1">🎴 7 ta</div>
+            </div>
+
+            <div class="side-seats">
+                <div id="seat-left" class="seat opponent-seat">
+                    <div class="avatar" id="name-bot-2">🤖 Bot 2</div>
+                    <div class="opp-cards-back" id="opp-cards-2">🎴 7 ta</div>
+                </div>
+
+                <div class="center-table">
+                    <div id="deck" class="card-back-pile" onclick="drawCard()">
+                        <span>Poda (Olish)</span>
+                    </div>
+                    <div id="discard-pile" class="card">
+                        <span>-</span>
+                    </div>
+                </div>
+
+                <div id="seat-right" class="seat opponent-seat">
+                    <div class="avatar" id="name-bot-3">🤖 Bot 3</div>
+                    <div class="opp-cards-back" id="opp-cards-3">🎴 7 ta</div>
+                </div>
+            </div>
+
+            <div class="seat player-seat">
+                <div class="player-info-row">
+                    <span id="my-seat-name">Siz</span>
+                    <button id="uno-btn" onclick="sayUno()">🗣️ UNO!</button>
+                </div>
+                <div id="player-hand" class="my-cards"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. DO'KON -->
+    <div id="shop-screen" class="screen">
+        <h2>Do'kon</h2>
+        <p>Tangalar: <span id="shop-coins">0</span> 🪙</p>
+        <div class="shop-items">
+            <div class="shop-item">
+                <h3>Siyohrang Karta Skin</h3>
+                <p>Noyob binafsha rangli dizayn</p>
+                <p><b>Narxi: 100 🪙</b></p>
+                <button onclick="buyItem('skin_purple', 100)">Sotib olish</button>
+            </div>
+            <div class="shop-item">
+                <h3>Oltin Karta Skin</h3>
+                <p>Premium oltin rangli dizayn</p>
+                <p><b>Narxi: 250 🪙</b></p>
+                <button onclick="buyItem('skin_gold', 250)">Sotib olish</button>
+            </div>
+        </div>
+        <button class="back-btn" onclick="showScreen('main-menu')">⬅ Orqaga</button>
+    </div>
+
+    <!-- 7. INVENTAR -->
+    <div id="inventory-screen" class="screen">
+        <h2>Inventar</h2>
+        <div id="inventory-items" class="inventory-grid"></div>
+        <button class="back-btn" onclick="showScreen('main-menu')">⬅ Orqaga</button>
+    </div>
+
+    <!-- 8. ADMIN PANEL -->
+    <div id="admin-screen" class="screen">
+        <h2>Admin Panel</h2>
+        <div class="admin-box">
+            <p>O'yinchiga username bo'yicha tanga berish:</p>
+            <input type="text" id="admin-target-username" placeholder="O'yinchi username (ism)..." />
+            <input type="number" id="admin-bonus-amount" placeholder="Tanga miqdori" />
+            <button onclick="giveCoinsToSpecificPlayer()">Tangani Qo'shish</button>
+        </div>
+        <button class="back-btn" onclick="showScreen('main-menu')">⬅ Orqaga</button>
+    </div>
+
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script>
+    // UNO: online rooms use PeerJS. Host is authoritative for turns and cards.
+    const STORAGE_KEY = 'uno_pro_data';
+    let playerData = { name:'', coins:50, inventory:['default'], activeSkin:'default' };
+    try { playerData = {...playerData, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')}; } catch(e) {}
+    let adminPassword = localStorage.getItem('uno_admin_password') || '123';
+    let peer = null, hostPeer = null, isHost = false, currentRoomCode = '', connections = [];
+    let players = [], game = null, turnTimer = null, timeLeft = 60, botMode = false;
+    const COLORS = ['red','blue','green','yellow'];
+    const VALUES = ['0','1','2','3','4','5','6','7','8','9','+2','Skip'];
+    let myPlayerId = '';
+
+    function saveUserData(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(playerData)); updateUI(); }
+    function updateUI(){
+      ['main-coins','shop-coins'].forEach(id=>{const el=document.getElementById(id); if(el) el.textContent=playerData.coins;});
+      const name=document.getElementById('display-name'); if(name) name.textContent=playerData.name || 'O\'yinchi';
+      const seat=document.getElementById('my-seat-name'); if(seat) seat.textContent=playerData.name || 'Siz';
+    }
+    function showScreen(id){ document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active')); const el=document.getElementById(id); if(el) el.classList.add('active'); if(id==='inventory-screen') renderInventory(); }
+    function savePlayerName(){ const v=document.getElementById('player-name-input').value.trim(); if(!v){alert('Ismingizni kiriting!');return;} playerData.name=v.slice(0,20); saveUserData(); showScreen('main-menu'); }
+    function checkAdminAccess(){ const p=prompt('Admin parolini kiriting:'); if(p===null)return; if(p===adminPassword){ showScreen('admin-screen'); } else alert('Parol noto‘g‘ri!'); }
+
+    function giveCoinsToSpecificPlayer(){
+      const name=document.getElementById('admin-target-username').value.trim();
+      const amount=Number(document.getElementById('admin-bonus-amount').value);
+      if(!name || !Number.isSafeInteger(amount) || amount<1 || amount>1000000){alert('Username va 1–1 000 000 oralig‘ida butun tanga kiriting.');return;}
+      if(name.toLowerCase()!==playerData.name.toLowerCase()){alert('Bu versiyada admin faqat shu qurilmadagi hisobga tanga bera oladi. Boshqa qurilmadagi hisoblarni boshqarish uchun umumiy server/baza kerak.');return;}
+      playerData.coins+=amount; saveUserData(); alert(`${amount} tanga hisobingizga qo‘shildi.`);
+      document.getElementById('admin-target-username').value=''; document.getElementById('admin-bonus-amount').value='';
+    }
+    function changeAdminPassword(){ const old=prompt('Hozirgi admin paroli:'); if(old!==adminPassword){alert('Parol xato!');return;} const next=prompt('Yangi admin paroli (kamida 4 belgi):'); if(!next || next.length<4){alert('Yangi parol kamida 4 belgidan iborat bo‘lsin.');return;} adminPassword=next; localStorage.setItem('uno_admin_password',adminPassword); alert('Admin paroli yangilandi.'); }
+
+    function roomCode(){return String(Math.floor(100000+Math.random()*900000));}
+    function peerOptions(){return {debug:1, config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}};}
+    function createOnlineRoom(){
+      cleanupNetwork(); isHost=true; botMode=false; currentRoomCode=roomCode(); myPlayerId='host';
+      document.getElementById('display-room-code').textContent=currentRoomCode;
+      document.getElementById('start-game-btn').style.display='inline-block';
+      document.getElementById('waiting-msg').style.display='block';
+      document.getElementById('waiting-msg').textContent='Do‘stlaringizga xona kodini yuboring. Ulanish uchun ikkalangiz ham internetda bo‘lishingiz kerak.';
+      players=[{id:'host',name:playerData.name,isHost:true}]; renderWaiting(); showScreen('waiting-room');
+      peer=new Peer('uno'+currentRoomCode,peerOptions());
+      peer.on('open',()=>{document.getElementById('waiting-msg').textContent='Xona tayyor! Kodni do‘stingizga yuboring.';});
+      peer.on('connection',conn=>{
+        if(players.length>=4){conn.on('open',()=>conn.send({type:'error',message:'Xona to‘la (4/4).'})); setTimeout(()=>conn.close(),500);return;}
+        connections.push(conn);
+        conn.on('open',()=>{});
+        conn.on('data',msg=>handleHostMessage(conn,msg));
+        conn.on('close',()=>removeConnection(conn));
+        conn.on('error',()=>removeConnection(conn));
+      });
+      peer.on('error',err=>{document.getElementById('waiting-msg').textContent='Ulanishda xato: '+(err.type==='unavailable-id'?'Bu xona kodi band. Orqaga qaytib yangi xona oching.':err.type);});
+    }
+    function joinOnlineRoom(){
+      const code=document.getElementById('join-code-input').value.trim(); if(!/^\d{6}$/.test(code)){alert('6 xonali xona kodini kiriting!');return;}
+      cleanupNetwork(); isHost=false; botMode=false; currentRoomCode=code; myPlayerId='p'+Math.random().toString(36).slice(2,10);
+      document.getElementById('display-room-code').textContent=code; document.getElementById('start-game-btn').style.display='none';
+      document.getElementById('waiting-msg').textContent='Xonaga ulanmoqda...'; showScreen('waiting-room');
+      peer=new Peer(undefined,peerOptions());
+      peer.on('open',()=>{
+        hostPeer=peer.connect('uno'+code,{reliable:true});
+        hostPeer.on('open',()=>hostPeer.send({type:'join',id:myPlayerId,name:playerData.name||'O‘yinchi'}));
+        hostPeer.on('data',msg=>handleGuestMessage(msg));
+        hostPeer.on('close',()=>{document.getElementById('waiting-msg').textContent='Host bilan aloqa uzildi.';});
+        hostPeer.on('error',()=>{document.getElementById('waiting-msg').textContent='Xonaga ulanib bo‘lmadi. Kodni tekshiring va host xonani ochiq qoldirganiga ishonch hosil qiling.';});
+      });
+      peer.on('error',()=>{document.getElementById('waiting-msg').textContent='Internet yoki PeerJS serveriga ulanishda xato. Qayta urinib ko‘ring.';});
+    }
+    function sendHost(msg){if(hostPeer && hostPeer.open)hostPeer.send(msg);}
+    function handleHostMessage(conn,msg){
+      if(!msg || typeof msg!=='object')return;
+      if(msg.type==='join'){
+        if(players.length>=4){conn.send({type:'error',message:'Xona to‘la.'});return;}
+        const existing=players.find(p=>p.id===msg.id); if(!existing)players.push({id:String(msg.id),name:String(msg.name||'O‘yinchi').slice(0,20),isHost:false,conn});
+        else existing.conn=conn;
+        conn.playerId=msg.id; broadcastLobby();
+      } else if(msg.type==='action' && game){
+        const idx=players.findIndex(p=>p.id===conn.playerId); if(idx<0 || game.turn!==idx)return;
+        if(msg.action==='play') hostPlay(idx,Number(msg.index));
+        if(msg.action==='draw') hostDraw(idx);
+        if(msg.action==='uno' && game.hands[idx].length<=2) game.uno[idx]=true;
+      }
+    }
+    function removeConnection(conn){connections=connections.filter(c=>c!==conn); const id=conn.playerId; if(id){players=players.filter(p=>p.id!==id); if(isHost)broadcastLobby();}}
+    function broadcastLobby(){renderWaiting(); const data={type:'lobby',players:players.map(({id,name,isHost})=>({id,name,isHost})),room:currentRoomCode}; connections.forEach(c=>{if(c.open)c.send(data);});}
+    function renderWaiting(list=players){const el=document.getElementById('waiting-players-list');el.innerHTML='';list.forEach(p=>{const d=document.createElement('div');d.className='inventory-card';const h=document.createElement('h3');h.textContent=p.name;const t=document.createElement('p');t.textContent=p.isHost?'👑 Host':'👤 O‘yinchi';d.append(h,t);el.appendChild(d);});}
+    function handleGuestMessage(msg){
+      if(msg.type==='error'){alert(msg.message);return;}
+      if(msg.type==='lobby'){renderWaiting(msg.players);document.getElementById('waiting-msg').textContent=`O‘yinchilar: ${msg.players.length}/4. Host boshlashini kuting.`;}
+      if(msg.type==='start'){players=msg.players; game=msg.game; showScreen('game-screen');document.getElementById('room-info').textContent='Xona: #'+currentRoomCode; renderNetworkState(msg.state);}
+      if(msg.type==='state'){game=msg.game;renderNetworkState(msg.state);}
+      if(msg.type==='end'){clearInterval(turnTimer); alert(msg.message); showScreen('main-menu');}
+    }
+    function hostStartsGame(){if(!isHost || players.length<2){alert('Boshlash uchun kamida 2 ta o‘yinchi kerak. Do‘stingiz xona kodiga ulansin.');return;} startNetworkGame();}
+    function startNetworkGame(){
+      const deck=makeDeck(); const hands=players.map(()=>[]); for(let n=0;n<7;n++)hands.forEach(h=>h.push(deck.pop()));
+      game={deck,hands,discard:[deck.pop()],turn:0,uno:players.map(()=>false),finished:false};
+      showScreen('game-screen');document.getElementById('room-info').textContent='Xona: #'+currentRoomCode; broadcastGame('start');
+    }
+    function makeDeck(){const d=[];COLORS.forEach(color=>VALUES.forEach(val=>d.push({color,val})));return d.sort(()=>Math.random()-.5);}
+    function playerView(i){return {hand:game.hands[i],counts:game.hands.map(h=>h.length),top:game.discard[game.discard.length-1],turn:game.turn,names:players.map(p=>p.name),myIndex:i,deckCount:game.deck.length};}
+    function broadcastGame(type='state'){
+      players.forEach((p,i)=>{const state=playerView(i);if(i===0){renderNetworkState(state);}else if(p.conn&&p.conn.open)p.conn.send({type,players:players.map(({id,name,isHost})=>({id,name,isHost})),game:{turn:game.turn,finished:game.finished},state});});
+    }
+    function renderNetworkState(state){
+      const handEl=document.getElementById('player-hand');handEl.innerHTML='';handEl.className='my-cards '+playerData.activeSkin;
+      (state.hand||[]).forEach((card,index)=>{const el=document.createElement('div');el.className='card '+card.color;el.textContent=card.val;el.onclick=()=>networkAction('play',index);handEl.appendChild(el);});
+      const top=state.top;const pile=document.getElementById('discard-pile');pile.className='card '+top.color;pile.innerHTML='<span>'+top.val+'</span>';
+      for(let n=0;n<3;n++){const seat=(n===0?'top':n===1?'left':'right');const name=document.getElementById('name-bot-'+(n+1));const count=document.getElementById('opp-cards-'+(n+1));const playerIndex=(state.myIndex+n+1)%state.names.length; if(name)name.textContent=state.names[playerIndex]||'Bo‘sh joy';if(count)count.textContent='🎴 '+(state.counts[playerIndex]??0)+' ta';}
+      document.getElementById('my-seat-name').textContent=playerData.name+' '+(state.turn===state.myIndex?'— Sizning navbatingiz':'— Raqib navbati');
+      document.getElementById('timer-display').textContent=state.turn===state.myIndex?'Sizning navbatingiz':'Kutilyapti';
+      const deckEl=document.getElementById('deck');deckEl.innerHTML='<span>Poda ('+(state.deckCount||0)+')</span>';
+    }
+    function networkAction(action,index){if(botMode){if(action==='play')botLocalPlay(index);else localDraw();return;} if(isHost){if(game.turn!==0){alert('Hozir navbatingiz emas.');return;} if(action==='play')hostPlay(0,index);else hostDraw(0);}else sendHost({type:'action',action,index});}
+    function hostPlay(idx,index){if(!game||game.turn!==idx||!Number.isInteger(index))return;const card=game.hands[idx][index];if(!card)return;const top=game.discard[game.discard.length-1];if(card.color!==top.color&&card.val!==top.val){if(idx===0)alert('Bu kartani tashlay olmaysiz!');return;}game.discard.push(game.hands[idx].splice(index,1)[0]);game.uno[idx]=false;if(game.hands[idx].length===0){finishNetwork(idx);return;}advanceTurn();}
+    function hostDraw(idx){if(!game||game.turn!==idx)return;if(!game.deck.length){game.deck=makeDeck();}game.hands[idx].push(game.deck.pop());advanceTurn();}
+    function advanceTurn(){game.turn=(game.turn+1)%players.length;broadcastGame();}
+    function finishNetwork(winner){game.finished=true;const msg=winner===0?'Tabriklaymiz, g‘alaba! +50 tanga 🪙':players[winner].name+' g‘olib bo‘ldi.';if(winner===0){playerData.coins+=50;saveUserData();}connections.forEach(c=>{if(c.open)c.send({type:'end',message:msg});});alert(msg);cleanupNetwork();showScreen('main-menu');}
+
+    // Offline bot game
+    function startBotMode(){cleanupNetwork();botMode=true;isHost=true;players=[{id:'host',name:playerData.name,isHost:true},{id:'b1',name:'Bot 1'},{id:'b2',name:'Bot 2'},{id:'b3',name:'Bot 3'}];startBotGame();}
+    function startBotGame(){const d=makeDeck(),hands=players.map(()=>[]);for(let n=0;n<7;n++)hands.forEach(h=>h.push(d.pop()));game={deck:d,hands,discard:[d.pop()],turn:0,uno:[],finished:false};showScreen('game-screen');document.getElementById('room-info').textContent='Bot Rejimi';renderNetworkState(playerView(0));}
+    function botLocalPlay(index){hostPlay(0,index);if(game&&game.turn!==0)setTimeout(botMove,700);}
+    function localDraw(){hostDraw(0);if(game&&game.turn!==0)setTimeout(botMove,700);}
+    function botMove(){if(!game||game.finished||game.turn===0)return;const i=game.turn,top=game.discard.at(-1),ix=game.hands[i].findIndex(c=>c.color===top.color||c.val===top.val);if(ix>=0)hostPlay(i,ix);else hostDraw(i);if(game&&!game.finished&&game.turn!==0)setTimeout(botMove,700);}
+    function drawCard(){networkAction('draw');}
+    function playCard(index){networkAction('play',index);}
+    function sayUno(){if(!game)return; if(botMode){if(game.hands[0].length<=2)alert('UNO!');else alert('Hali UNO deyish uchun kartalaringiz ko‘p!');}else if(isHost){if(game.hands[0].length<=2)game.uno[0]=true;}else sendHost({type:'action',action:'uno'});}
+    function leaveGame(){cleanupNetwork();showScreen('main-menu');}
+    function cleanupNetwork(){clearInterval(turnTimer);connections.forEach(c=>{try{c.close();}catch(e){}});connections=[];try{if(hostPeer)hostPeer.close();if(peer)peer.destroy();}catch(e){}peer=null;hostPeer=null;isHost=false;currentRoomCode='';game=null;}
+    function buyItem(id,price){if(playerData.inventory.includes(id)){alert('Bu skin sizda bor!');return;}if(playerData.coins<price){alert('Tangalaringiz yetarli emas!');return;}playerData.coins-=price;playerData.inventory.push(id);saveUserData();alert('Muvaffaqiyatli sotib olindi!');}
+    function renderInventory(){const el=document.getElementById('inventory-items');el.innerHTML='';playerData.inventory.forEach(skin=>{const d=document.createElement('div');d.className='inventory-card';const h=document.createElement('h3');h.textContent=skin==='default'?'Standart':skin;const b=document.createElement('button');b.textContent=playerData.activeSkin===skin?'Aktiv':'Ishlatish';b.onclick=()=>equipSkin(skin);d.append(h,b);el.appendChild(d);});}
+    function equipSkin(skin){playerData.activeSkin=skin;saveUserData();renderInventory();}
+    // Add a password-change control without changing the existing page design.
+    const adminBox=document.querySelector('#admin-screen .admin-box');if(adminBox){const b=document.createElement('button');b.textContent='🔐 Admin parolini almashtirish';b.onclick=changeAdminPassword;adminBox.appendChild(b);}
+    if(playerData.name){showScreen('main-menu');}else{showScreen('name-screen');}updateUI();
+    window.addEventListener('beforeunload',cleanupNetwork);
+    </script>
+</body>
+
+</html>
